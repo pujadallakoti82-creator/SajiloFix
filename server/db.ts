@@ -165,11 +165,24 @@ function daysAgoIso(daysAgo: number, hourOffset = 10): string {
 }
 
 function seedDemoDataIfEmpty(): void {
+  // If DEMO_ADMIN_PASSWORD is set in environment secrets, keep the admin account synced to it
+  const configuredAdminPw = process.env.DEMO_ADMIN_PASSWORD?.trim();
+  const existingAdmin = db.prepare(`SELECT id FROM users WHERE username = 'admin'`).get() as
+    | { id: number }
+    | undefined;
+  if (existingAdmin && configuredAdminPw) {
+    db.prepare(`UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?`).run(
+      hashPassword(configuredAdminPw),
+      new Date().toISOString(),
+      existingAdmin.id,
+    );
+  }
+
   const countRow = db.prepare('SELECT COUNT(*) as cnt FROM users').get() as { cnt: number };
   if (countRow.cnt > 0) return;
 
-  // Demo credentials only for initial local/preview environment (can override admin via env)
-  const adminPassword = process.env.DEMO_ADMIN_PASSWORD?.trim() || 'Admin@1234';
+  // Initial local/preview accounts (override via environment variables in Settings -> Secrets or .env)
+  const adminPassword = configuredAdminPw || 'Admin@1234';
   const staffPassword = process.env.DEMO_STAFF_PASSWORD?.trim() || 'Staff@1234';
   const citizenPassword = process.env.DEMO_CITIZEN_PASSWORD?.trim() || 'Citizen@1234';
 

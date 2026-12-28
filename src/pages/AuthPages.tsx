@@ -49,12 +49,6 @@ export function LoginPage({ onAuthenticated, navigate, nextPath }: AuthSuccessPr
     void doLogin(identifier, password, rememberMe);
   }
 
-  function fillDemo(user: string, pass: string) {
-    setIdentifier(user);
-    setPassword(pass);
-    setError(null);
-  }
-
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       <div className="lg:col-span-6 bg-white border border-[#E2E8F0] rounded-xl p-6 sm:p-8">
@@ -129,57 +123,42 @@ export function LoginPage({ onAuthenticated, navigate, nextPath }: AuthSuccessPr
         </p>
       </div>
 
-      {/* Clearly labeled Demo Environment accounts */}
-      <div className="lg:col-span-6 bg-[#EEF5F7] border border-[#CBD5E1] rounded-xl p-6 sm:p-8 space-y-4">
+      {/* Role access overview — no credentials exposed publicly */}
+      <div className="lg:col-span-6 bg-[#EEF5F7] border border-[#CBD5E1] rounded-xl p-6 sm:p-8 space-y-5">
         <div>
-          <h2 className="text-lg font-semibold text-[#173B57]">{t('demoTitle')}</h2>
-          <p className="mt-1 text-sm text-[#475569]">{t('demoSubtitle')}</p>
+          <h2 className="text-lg font-semibold text-[#173B57]">Role-Based Access</h2>
+          <p className="mt-1 text-sm text-[#475569]">
+            Sign in with your assigned credentials. For security, administrator and staff passwords
+            are kept private and are never displayed on this page.
+          </p>
         </div>
 
         <div className="divide-y divide-[#CBD5E1] bg-white rounded-xl border border-[#CBD5E1]">
           {[
             {
               role: 'Citizen / Resident',
-              name: 'Puja Dallakoti',
-              username: 'puja',
-              pass: 'Citizen@1234',
-              desc: 'Report problems, track status history, receive notifications.',
+              desc: 'Register your own account to report problems, attach photos, track status timelines, and receive notifications.',
             },
             {
               role: 'Maintenance Staff',
-              name: 'Bikash Gurung (Water & Drainage)',
-              username: 'bikash_staff',
-              pass: 'Staff@1234',
-              desc: 'Manage assigned tasks, upload resolution photos, update progress.',
+              desc: 'Staff accounts are issued by your administrator to update assigned work orders and upload resolution photos.',
             },
             {
               role: 'Administrator',
-              name: 'Aarav Shrestha',
-              username: 'admin',
-              pass: 'Admin@1234',
-              desc: 'Full analytics, user/staff management, triage, assign, CSV export.',
+              desc: 'Manage complaints, review and assign staff, export CSV reports, review contact inquiries, and view analytics.',
             },
-          ].map((acc) => (
-            <div key={acc.username} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-[#0F172A]">
-                  {acc.role} <span className="font-normal text-[#64748B]">· {acc.name}</span>
-                </p>
-                <p className="mt-0.5 text-xs text-[#475569]">{acc.desc}</p>
-                <p className="mt-1 font-mono-data text-xs text-[#64748B]">
-                  {acc.username} / {acc.pass}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => fillDemo(acc.username, acc.pass)}
-                className="px-3 py-1.5 text-xs font-semibold text-[#173B57] border border-[#CBD5E1] hover:bg-[#F5F7FA] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {t('useCredentials')}
-              </button>
+          ].map((item) => (
+            <div key={item.role} className="p-4">
+              <p className="text-sm font-semibold text-[#0F172A]">{item.role}</p>
+              <p className="mt-1 text-xs text-[#475569] leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
+
+        <p className="text-xs text-[#64748B] leading-relaxed">
+          Site administrators can configure or rotate private account passwords via environment
+          secrets or inside the Profile &amp; Security page after signing in.
+        </p>
       </div>
     </div>
   );

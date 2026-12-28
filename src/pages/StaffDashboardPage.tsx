@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { formatDate } from '../lib/format';
+import { useLanguage } from '../lib/i18n';
 import type { ComplaintSummary, User } from '../types';
 import { PriorityText, StatusText } from '../components/StatusText';
 
@@ -11,6 +12,7 @@ interface StaffDashboardPageProps {
 }
 
 export function StaffDashboardPage({ user, navigate }: StaffDashboardPageProps) {
+  const { t, lang, statusLabel } = useLanguage();
   const [stats, setStats] = useState({ total: 0, pendingTasks: 0, inProgress: 0, resolved: 0 });
   const [items, setItems] = useState<ComplaintSummary[]>([]);
   const [search, setSearch] = useState('');
@@ -46,7 +48,7 @@ export function StaffDashboardPage({ user, navigate }: StaffDashboardPageProps) 
     <div className="space-y-8">
       <div>
         <h2 className="text-2xl font-bold text-[#173B57] tracking-tight">
-          Maintenance Workspace — {user.fullName}
+          {lang === 'ne' ? 'मर्मत कार्यक्षेत्र' : 'Maintenance Workspace'} — {user.fullName}
         </h2>
         <p className="mt-1 text-sm text-[#475569]">
           {user.department || 'Field Operations'} · {user.address}
@@ -55,10 +57,10 @@ export function StaffDashboardPage({ user, navigate }: StaffDashboardPageProps) 
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Assigned Complaints', value: stats.total, color: 'text-[#173B57]' },
-          { label: 'Pending Tasks', value: stats.pendingTasks, color: 'text-[#1D4ED8]' },
-          { label: 'In Progress', value: stats.inProgress, color: 'text-[#0F766E]' },
-          { label: 'Completed Tasks', value: stats.resolved, color: 'text-[#15803D]' },
+          { label: t('dashAssignedTasks'), value: stats.total, color: 'text-[#173B57]' },
+          { label: t('statusAssigned'), value: stats.pendingTasks, color: 'text-[#1D4ED8]' },
+          { label: t('statusInProgress'), value: stats.inProgress, color: 'text-[#0F766E]' },
+          { label: t('statusResolved'), value: stats.resolved, color: 'text-[#15803D]' },
         ].map((card) => (
           <div key={card.label} className="bg-white border border-[#E2E8F0] rounded-xl p-5">
             <p className="text-xs font-medium text-[#64748B]">{card.label}</p>
@@ -71,7 +73,7 @@ export function StaffDashboardPage({ user, navigate }: StaffDashboardPageProps) 
 
       <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
         <div className="p-5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 className="text-base font-semibold text-[#173B57]">My Assigned Tasks</h3>
+          <h3 className="text-base font-semibold text-[#173B57]">{t('dashAssignedTasks')}</h3>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -79,7 +81,7 @@ export function StaffDashboardPage({ user, navigate }: StaffDashboardPageProps) 
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search ID or location"
+                placeholder="ID / location"
                 className="pl-8 pr-3 py-1.5 text-sm border border-[#CBD5E1] rounded-lg"
               />
             </div>
@@ -89,10 +91,10 @@ export function StaffDashboardPage({ user, navigate }: StaffDashboardPageProps) 
               aria-label="Filter assigned tasks by status"
               className="px-3 py-1.5 text-sm border border-[#CBD5E1] rounded-lg bg-white"
             >
-              <option value="all">All task statuses</option>
-              <option value="Assigned">Assigned</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Resolved">Resolved</option>
+              <option value="all">{t('allStatuses')}</option>
+              <option value="Assigned">{statusLabel('Assigned')}</option>
+              <option value="In Progress">{statusLabel('In Progress')}</option>
+              <option value="Resolved">{statusLabel('Resolved')}</option>
             </select>
           </div>
         </div>
@@ -148,7 +150,7 @@ export function StaffDashboardPage({ user, navigate }: StaffDashboardPageProps) 
                         onClick={() => navigate(`/issues/${encodeURIComponent(row.complaintCode)}`)}
                         className="text-xs font-semibold text-[#159A91] hover:underline cursor-pointer"
                       >
-                        Update Task
+                        {t('updateTaskAction')}
                       </button>
                     </td>
                   </tr>

@@ -7,6 +7,7 @@ import {
   formatDate,
   formatDateTime,
 } from '../lib/format';
+import { useLanguage } from '../lib/i18n';
 import type {
   AdminStats,
   Category,
@@ -25,6 +26,7 @@ import { PriorityText, StatusText } from '../components/StatusText';
    ADMIN OVERVIEW PAGE
    ===================================================== */
 export function AdminOverviewPage({ navigate }: { navigate: (to: string) => void }) {
+  const { t, lang } = useLanguage();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -51,9 +53,13 @@ export function AdminOverviewPage({ navigate }: { navigate: (to: string) => void
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-[#173B57] tracking-tight">Operations Overview</h2>
+          <h2 className="text-2xl font-bold text-[#173B57] tracking-tight">
+            {lang === 'ne' ? 'प्रशासनिक सारांश' : 'Operations Overview'}
+          </h2>
           <p className="mt-1 text-sm text-[#475569]">
-            Live platform metrics, monthly trends, and staff performance across SajiloFix.
+            {lang === 'ne'
+              ? 'SajiloFix का प्रत्यक्ष तथ्याङ्क, मासिक प्रवृत्ति र कर्मचारी कार्यसम्पादन।'
+              : 'Live platform metrics, monthly trends, and staff performance across SajiloFix.'}
           </p>
         </div>
         <button
@@ -62,20 +68,20 @@ export function AdminOverviewPage({ navigate }: { navigate: (to: string) => void
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#173B57] bg-white border border-[#CBD5E1] hover:bg-[#F5F7FA] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Download className="w-4 h-4" />
-          Export CSV
+          {lang === 'ne' ? 'CSV निर्यात' : 'Export CSV'}
         </button>
       </div>
 
       {/* Stat Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {[
-          { label: 'Total Users', value: stats.totalUsers, color: 'text-[#173B57]' },
-          { label: 'Complaints', value: stats.totalComplaints, color: 'text-[#173B57]' },
-          { label: 'Pending', value: stats.pending, color: 'text-[#B45309]' },
-          { label: 'Reviewed', value: stats.reviewed, color: 'text-[#173B57]' },
-          { label: 'In Progress', value: stats.inProgress + stats.assigned, color: 'text-[#0F766E]' },
-          { label: 'Resolved', value: stats.resolved, color: 'text-[#15803D]' },
-          { label: 'Rejected', value: stats.rejected, color: 'text-[#B91C1C]' },
+          { label: lang === 'ne' ? 'कुल प्रयोगकर्ता' : 'Total Users', value: stats.totalUsers, color: 'text-[#173B57]' },
+          { label: t('dashComplaints'), value: stats.totalComplaints, color: 'text-[#173B57]' },
+          { label: t('statusPending'), value: stats.pending, color: 'text-[#B45309]' },
+          { label: t('statusReviewed'), value: stats.reviewed, color: 'text-[#173B57]' },
+          { label: t('statusInProgress'), value: stats.inProgress + stats.assigned, color: 'text-[#0F766E]' },
+          { label: t('statusResolved'), value: stats.resolved, color: 'text-[#15803D]' },
+          { label: t('statusRejected'), value: stats.rejected, color: 'text-[#B91C1C]' },
         ].map((item) => (
           <div key={item.label} className="bg-white border border-[#E2E8F0] rounded-xl p-4">
             <p className="text-xs text-[#64748B] truncate">{item.label}</p>
@@ -197,6 +203,7 @@ export function AdminOverviewPage({ navigate }: { navigate: (to: string) => void
    ADMIN COMPLAINTS MANAGEMENT PAGE
    ===================================================== */
 export function AdminComplaintsPage({ navigate }: { navigate: (to: string) => void }) {
+  const { lang, statusLabel, priorityLabel, t } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [items, setItems] = useState<ComplaintSummary[]>([]);
   const [total, setTotal] = useState(0);
@@ -256,8 +263,12 @@ export function AdminComplaintsPage({ navigate }: { navigate: (to: string) => vo
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-[#173B57] tracking-tight">Complaint Management</h2>
-          <p className="mt-1 text-sm text-[#475569] tabular-nums">{total} records matching filters</p>
+          <h2 className="text-2xl font-bold text-[#173B57] tracking-tight">
+            {lang === 'ne' ? 'गुनासो व्यवस्थापन' : 'Complaint Management'}
+          </h2>
+          <p className="mt-1 text-sm text-[#475569] tabular-nums">
+            {total} {t('matchingSuffix')}
+          </p>
         </div>
         <button
           type="button"
@@ -265,7 +276,7 @@ export function AdminComplaintsPage({ navigate }: { navigate: (to: string) => vo
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#173B57] hover:bg-[#102B40] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Download className="w-4 h-4" />
-          Export CSV
+          {lang === 'ne' ? 'CSV निर्यात' : 'Export CSV'}
         </button>
       </div>
 
@@ -309,10 +320,10 @@ export function AdminComplaintsPage({ navigate }: { navigate: (to: string) => vo
           }}
           className="px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg bg-white"
         >
-          <option value="all">All statuses</option>
+          <option value="all">{t('allStatuses')}</option>
           {COMPLAINT_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {statusLabel(s)}
             </option>
           ))}
         </select>
@@ -325,10 +336,10 @@ export function AdminComplaintsPage({ navigate }: { navigate: (to: string) => vo
           }}
           className="px-3 py-2 text-sm border border-[#CBD5E1] rounded-lg bg-white"
         >
-          <option value="all">All priorities</option>
+          <option value="all">{lang === 'ne' ? 'सबै प्राथमिकता' : 'All priorities'}</option>
           {COMPLAINT_PRIORITIES.map((p) => (
             <option key={p} value={p}>
-              {p}
+              {priorityLabel(p)}
             </option>
           ))}
         </select>
