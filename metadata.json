@@ -1,0 +1,6 @@
+{
+  "name": "SajiloFix",
+  "description": "Community Problem Reporting and Management System for reporting, tracking, assigning, and resolving local infrastructure and civic issues.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
